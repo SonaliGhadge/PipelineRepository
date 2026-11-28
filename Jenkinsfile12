@@ -1,0 +1,60 @@
+pipeline {
+
+    agent any
+
+        tools {
+        maven 'mymaven' // Specify the Maven version to use
+        }
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                
+                echo 'fetching the code...'
+               git  branch: 'main', url: 'https://github.com/SonaliGhadge/DevOpsCodeDemo'
+            }
+            
+        }
+        stage('Code Review') {
+            steps {
+                
+                echo 'Code Review...'
+                sh 'mvn pmd:pmd' // Run PMD code analysis
+            }
+            post {
+                success {
+                    echo 'Code review passed!'
+                }
+                failure {
+                    echo 'Code review failed!'
+                }
+            }
+
+        }
+        stage('compile') {
+            steps {
+                
+                echo 'Compiling...'
+                sh 'mvn compile' // Compile the code
+            
+            }
+        }
+        stage('Test') {
+            steps {
+                
+                echo 'Testing...'
+                sh 'mvn test' // Run tests
+             
+            }
+        }
+        stage('package the code') {
+            steps {
+                
+                echo 'Packaging...'
+                sh 'mvn package' // Package the code
+            }
+        
+        }
+    }
+}
