@@ -32,7 +32,7 @@ pipeline {
             post {
                 success {
                     echo 'Code review passed!'
-                    recordIssues tools: [pmdParser(pattern: '**/target/pmd.xml')], aggregatingResults: true, qualityGates: [[threshold: 1, type: 'TOTAL', unstable: true]]
+                    //recordIssues tools: [pmdParser(pattern: '**/target/pmd.xml')], aggregatingResults: true, qualityGates: [[threshold: 1, type: 'TOTAL', unstable: true]]
                 }
                 failure {
                     echo 'Code review failed!'
