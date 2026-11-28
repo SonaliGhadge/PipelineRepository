@@ -19,7 +19,7 @@ pipeline {
             steps {
                 
                 echo 'fetching the code...'
-               git credentialsId: 'User1', url: 'https://github.com/SonaliGhadge/PythonTaskManager21stNov'
+               git 'https://github.com/SonaliGhadge/DevOpsCodeDemo.git' // Fetch the code from GitHub repository'
             }
             // code will be present in the workspace of the runner which is executing this pipeline
         }
