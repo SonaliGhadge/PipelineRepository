@@ -1,0 +1,80 @@
+//As part of this pipeline we will be performing the following steps:
+//1. Checkout the code from GitHub repository    
+//2. Perform code review using PMD plugin
+//3. Compile the code
+//4. Run the test cases      
+//5. Package the code into a JAR file
+
+pipeline {
+
+    agent any // any runner can be used to run this pipeline
+
+    tools {
+        maven 'mymaven' // Specify the Maven version to use
+        }
+
+    stages {
+
+        stage('Checkout/Fetch Code') {
+            steps {
+                
+                echo 'fetching the code...'
+               git credentialsId: 'User1', url: 'https://github.com/SonaliGhadge/PythonTaskManager21stNov'
+            }
+            // code will be present in the workspace of the runner which is executing this pipeline
+        }
+        stage('Code Review') {
+            steps {
+                
+                echo 'Code Review...'
+                sh 'mvn pmd:pmd' // Run PMD code analysis
+            }
+            post {
+                success {
+                    echo 'Code review passed!'
+                    recordIssues tools: [pmdParser(pattern: '**/target/pmd.xml')], aggregatingResults: true, qualityGates: [[threshold: 1, type: 'TOTAL', unstable: true]]
+                }
+                failure {
+                    echo 'Code review failed!'
+                }
+            }
+
+        }
+        stage('compile') {
+            steps {
+                
+                echo 'Compiling...'
+                sh 'mvn compile' // Compile the code
+            
+            }
+        }
+        stage('Test') {
+            steps {
+                
+                echo 'Testing...'
+                sh 'mvn test' // Run tests
+             
+            }
+            post {
+                success {
+                    echo 'Tests passed!'
+                    junit '**/target/surefire-reports/*.xml' // Publish test results
+                }
+                failure {
+                    echo 'Tests failed!'
+                    echo 'Publishing test results...'
+                    junit '**/target/surefire-reports/*.xml' // Publish test results even if
+                }
+            }
+        }
+        stage('package the code') {
+            steps {
+                
+                echo 'Packaging...'
+                sh 'mvn package' // Package the code
+            }
+        
+        }   
+
+    }
+}   
